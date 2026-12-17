@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — ILTI Lucky Draw</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <main class="page-shell page-shell--admin">
+    <div class="ornament-garland" aria-hidden="true">
+      <span class="ornament-garland__line"></span>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2L14.4 8.5L21 9.2L15.9 13.7L17.4 20.5L12 16.9L6.6 20.5L8.1 13.7L3 9.2L9.6 8.5L12 2Z" fill="#FFD700"/>
+      </svg>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2L17 9H14.2L18.5 15H14.8L19 20H5L9.2 15H5.5L9.8 9H7L12 2Z" fill="#25643D" stroke="#FFD700" stroke-width="1.2"/>
+        <rect x="10.5" y="20" width="3" height="2.5" fill="#FFD700"/>
+      </svg>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M18 14V10C18 6.9 15.8 4.4 13 3.7V3C13 2.4 12.6 2 12 2C11.4 2 11 2.4 11 3V3.7C8.2 4.4 6 6.9 6 10V14L4 17V18H20V17L18 14Z" fill="#FFD700"/>
+        <path d="M10 19C10 20.1 10.9 21 12 21C13.1 21 14 20.1 14 19H10Z" fill="#F5C242"/>
+      </svg>
+      <span class="ornament-garland__line"></span>
+    </div>
+
+    <!-- Login Card -->
+    <section id="login-view" class="festive-card festive-card--narrow">
+      <div class="brand-lockup">
+        <span class="brand-badge">Panel Pengelola</span>
+        <h1 class="brand-title">ILTI Lucky Draw</h1>
+      </div>
+
+      <p class="hero-subtitle" style="margin-top: 12px;">
+        Masuk menggunakan kata sandi admin untuk mengatur peserta dan hadiah undian.
+      </p>
+
+      <form id="login-form" class="form-stack">
+        <div class="field">
+          <label for="admin-password">Kata Sandi Admin</label>
+          <div class="password-row">
+            <input
+              id="admin-password"
+              name="password"
+              type="password"
+              class="input"
+              placeholder="Masukkan kata sandi admin"
+              autocomplete="current-password"
+              required
+            >
+            <button id="toggle-password" type="button" class="password-toggle">
+              Tampilkan
+            </button>
+          </div>
+        </div>
+
+        <div id="login-error" class="alert alert--error" hidden></div>
+
+        <button id="login-submit" type="submit" class="btn btn--gold">
+          Masuk ke Panel Admin
+        </button>
+      </form>
+    </section>
+
+    <!-- Dashboard Card -->
+    <section id="dashboard-view" class="festive-card festive-card--wide" hidden>
+      <header class="admin-header">
+        <div>
+          <h1 class="admin-header__title">Admin ILTI Lucky Draw</h1>
+          <div class="admin-header__meta">
+            <span id="stat-participants" class="stat-pill">Peserta: 0 / 3</span>
+            <span id="stat-spun" class="stat-pill">Sudah memutar: 0 / 0</span>
+          </div>
+        </div>
+        <div class="admin-header__actions">
+          <button id="btn-refresh" type="button" class="btn btn--outline btn--sm">
+            Muat Ulang
+          </button>
+          <button id="btn-reset-spins" type="button" class="btn btn--danger btn--sm">
+            Reset Status Spin
+          </button>
+          <button id="btn-logout" type="button" class="btn btn--outline btn--sm">
+            Keluar
+          </button>
+        </div>
+      </header>
+
+      <div class="admin-grid">
+        <!-- Kolom Peserta -->
+        <section class="panel-box">
+          <h2 class="panel-box__title">Daftar Peserta (Maks. 3)</h2>
+          <p class="panel-box__desc">
+            Tambahkan peserta dan pilih hadiah unik untuk masing-masing peserta.
+          </p>
+
+          <form id="add-participant-form" class="inline-form">
+            <div class="field">
+              <label for="participant-name">Nama Peserta</label>
+              <input
+                id="participant-name"
+                type="text"
+                class="input"
+                placeholder="Contoh: Budi Santoso"
+                maxlength="80"
+                required
+              >
+            </div>
+            <div class="field">
+              <label for="participant-prize">Hadiah</label>
+              <select id="participant-prize" class="select" required></select>
+            </div>
+            <button id="btn-add-participant" type="submit" class="btn btn--gold">
+              Tambah Peserta
+            </button>
+          </form>
+
+          <div id="participant-limit-note" class="alert alert--info" hidden>
+            Kuota maksimal 3 peserta sudah tercapai. Hapus salah satu peserta jika ingin mengganti.
+          </div>
+
+          <div id="participants-list" class="item-list" style="margin-top: 14px;"></div>
+        </section>
+
+        <!-- Kolom Daftar Hadiah -->
+        <section class="panel-box">
+          <h2 class="panel-box__title">Daftar Hadiah</h2>
+          <p class="panel-box__desc">
+            Kelola hadiah yang tampil di roda undian dan pilihan admin.
+          </p>
+
+          <form id="add-prize-form" class="inline-form inline-form--two">
+            <div class="field">
+              <label for="prize-name">Nama Hadiah</label>
+              <input
+                id="prize-name"
+                type="text"
+                class="input"
+                placeholder="Contoh: Voucher Rp100.000"
+                maxlength="80"
+                required
+              >
+            </div>
+            <button id="btn-add-prize" type="submit" class="btn btn--gold">
+              Tambah
+            </button>
+          </form>
+
+          <div id="prizes-list" class="item-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <a href="/">Halaman Utama</a> &bull; ILTI Lucky Draw
+    </footer>
+  </main>
+
+  <!-- Modal Konfirmasi -->
+  <div
+    id="confirm-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+    aria-describedby="modal-message"
+    hidden
+  >
+    <div class="modal-card">
+      <h3 id="modal-title">Konfirmasi</h3>
+      <p id="modal-message"></p>
+      <div class="modal-card__actions">
+        <button id="modal-cancel" type="button" class="btn btn--outline btn--sm">
+          Batal
+        </button>
+        <button id="modal-confirm" type="button" class="btn btn--danger btn--sm">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifikasi Toast -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="/js/snow.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

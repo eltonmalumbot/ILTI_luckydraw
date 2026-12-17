@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ILTI Lucky Draw</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="page-shell">
+    <div class="ornament-garland" aria-hidden="true">
+      <span class="ornament-garland__line"></span>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2L14.4 8.5L21 9.2L15.9 13.7L17.4 20.5L12 16.9L6.6 20.5L8.1 13.7L3 9.2L9.6 8.5L12 2Z" fill="#FFD700"/>
+      </svg>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2L17 9H14.2L18.5 15H14.8L19 20H5L9.2 15H5.5L9.8 9H7L12 2Z" fill="#25643D" stroke="#FFD700" stroke-width="1.2"/>
+        <rect x="10.5" y="20" width="3" height="2.5" fill="#FFD700"/>
+      </svg>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M18 14V10C18 6.9 15.8 4.4 13 3.7V3C13 2.4 12.6 2 12 2C11.4 2 11 2.4 11 3V3.7C8.2 4.4 6 6.9 6 10V14L4 17V18H20V17L18 14Z" fill="#FFD700"/>
+        <path d="M10 19C10 20.1 10.9 21 12 21C13.1 21 14 20.1 14 19H10Z" fill="#F5C242"/>
+      </svg>
+      <span class="ornament-garland__line"></span>
+    </div>
+
+    <section class="festive-card" aria-live="polite">
+      <div class="brand-lockup">
+        <span class="brand-badge">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2L14.4 8.5L21 9.2L15.9 13.7L17.4 20.5L12 16.9L6.6 20.5L8.1 13.7L3 9.2L9.6 8.5L12 2Z" fill="#FFD700"/>
+          </svg>
+          Natal &amp; Tahun Baru
+        </span>
+        <h1 class="brand-title">ILTI Lucky Draw</h1>
+      </div>
+
+      <!-- Status Memuat -->
+      <div id="state-loading" class="state-panel">
+        <div class="spinner-ring" aria-hidden="true"></div>
+        <p>Menyiapkan undian Anda...</p>
+      </div>
+
+      <!-- Status Link Tidak Ditemukan -->
+      <div id="state-not-found" class="state-panel" hidden>
+        <div class="ornament-divider" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" stroke="#FFD700" stroke-width="1.6"/>
+            <path d="M12 7V13M12 16.5V17" stroke="#FFD700" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2>Link tidak ditemukan</h2>
+        <p>
+          Maaf, tautan undian ini tidak valid atau sudah tidak tersedia.
+          Silakan periksa kembali tautan yang dikirimkan oleh admin.
+        </p>
+        <a href="/" class="btn btn--outline">Kembali ke Beranda</a>
+      </div>
+
+      <!-- Tahap 1: Sapaan & Tombol Putar (tanpa info hadiah) -->
+      <div id="state-prespin" hidden>
+        <h2 id="prespin-greeting" class="hero-greeting">Selamat Natal!</h2>
+        <p class="hero-subtitle">
+          Semoga sukacita Natal dan semangat Tahun Baru membawa kebahagiaan untuk Anda.
+          Tekan tombol di bawah ini untuk memutar roda keberuntungan.
+        </p>
+
+        <div id="prespin-error" class="alert alert--error" hidden></div>
+
+        <div class="cta-wrap">
+          <button id="btn-spin" type="button" class="btn btn--gold btn--hero">
+            Putar Undian
+          </button>
+        </div>
+
+        <div class="ornament-corner-row" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L14.4 8.5L21 9.2L15.9 13.7L17.4 20.5L12 16.9L6.6 20.5L8.1 13.7L3 9.2L9.6 8.5L12 2Z" fill="#FFD700"/>
+          </svg>
+          <svg width="28" height="20" viewBox="0 0 36 24" fill="none">
+            <path d="M18 12C14 7 6 5 4 9C2 13 10 16 18 12Z" fill="#D32F2F" stroke="#FFD700" stroke-width="1.4"/>
+            <path d="M18 12C22 7 30 5 32 9C34 13 26 16 18 12Z" fill="#D32F2F" stroke="#FFD700" stroke-width="1.4"/>
+            <circle cx="18" cy="12" r="2.8" fill="#FFD700"/>
+          </svg>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L14.4 8.5L21 9.2L15.9 13.7L17.4 20.5L12 16.9L6.6 20.5L8.1 13.7L3 9.2L9.6 8.5L12 2Z" fill="#FFD700"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Tahap 2: Roda Natal (muncul setelah tombol ditekan) -->
+      <div id="state-wheel" class="wheel-stage" hidden>
+        <h2 id="wheel-greeting" class="hero-greeting">Selamat Natal!</h2>
+        <div class="wheel-shell">
+          <div id="wheel-pointer" class="wheel-pointer" aria-hidden="true">
+            <svg width="36" height="44" viewBox="0 0 36 44" fill="none">
+              <path d="M18 42L4 12C2 7 6 2 12 2H24C30 2 34 7 32 12L18 42Z" fill="#FFD700" stroke="#5C0909" stroke-width="2.5"/>
+              <circle cx="18" cy="12" r="4.5" fill="#B71C1C"/>
+            </svg>
+          </div>
+          <canvas id="wheel-canvas" aria-label="Roda Undian Natal ILTI Lucky Draw"></canvas>
+        </div>
+        <p id="spin-status" class="spin-status">Roda sedang berputar...</p>
+      </div>
+
+      <!-- Tahap 3: Pengumuman Hadiah -->
+      <div id="state-result" class="result-panel" hidden>
+        <p class="result-kicker">Selamat Natal &amp; Tahun Baru!</p>
+        <h2 id="result-greeting" class="hero-greeting">Selamat!</h2>
+
+        <div class="prize-spotlight">
+          <span class="prize-spotlight__label">Hadiah yang Anda dapatkan</span>
+          <p id="result-prize" class="prize-spotlight__value"></p>
+        </div>
+
+        <p id="result-note" class="result-note"></p>
+        <p id="result-meta" class="result-meta"></p>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      ILTI Lucky Draw &bull; Semoga Tahun Baru penuh berkah
+    </footer>
+  </main>
+
+  <script src="/js/snow.js"></script>
+  <script type="module" src="/js/play.js"></script>
+</body>
+</html>

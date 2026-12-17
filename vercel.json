@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/admin/", "destination": "/admin.html" },
+    { "source": "/play/:token", "destination": "/play.html" },
+    { "source": "/play/:token/", "destination": "/play.html" },
+    { "source": "/play", "destination": "/play.html" }
+  ]
+}
