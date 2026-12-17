@@ -25,7 +25,7 @@ export default async function handler(req, res) {
 
     if (req.method === 'PUT') {
       const body = await readJsonBody(req);
-      const prize = await updatePrize(id, body?.name);
+      const prize = await updatePrize(id, body?.name, body?.imageData);
       return sendJson(res, 200, { prize });
     }
 

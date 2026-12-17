@@ -16,6 +16,7 @@ const wheelPointer = document.getElementById('wheel-pointer');
 const spinStatus = document.getElementById('spin-status');
 
 const resultGreeting = document.getElementById('result-greeting');
+const resultPrizeImage = document.getElementById('result-prize-image');
 const resultPrize = document.getElementById('result-prize');
 const resultNote = document.getElementById('result-note');
 const resultMeta = document.getElementById('result-meta');
@@ -57,9 +58,18 @@ function formatIndonesianDate(isoString) {
   }).format(date);
 }
 
-function showResult(prizeName, spunAt, { isRevisit }) {
+function showResult(prizeName, prizeImage, spunAt, { isRevisit }) {
   resultGreeting.textContent = `Selamat, ${participantName}!`;
   resultPrize.textContent = prizeName;
+
+  if (prizeImage) {
+    resultPrizeImage.src = prizeImage;
+    resultPrizeImage.alt = `Foto hadiah ${prizeName}`;
+    resultPrizeImage.hidden = false;
+  } else {
+    resultPrizeImage.removeAttribute('src');
+    resultPrizeImage.hidden = true;
+  }
 
   if (isRevisit) {
     resultNote.textContent =
@@ -119,6 +129,7 @@ async function handleSpinClick() {
   try {
     const data = await fetchSpinResult(activeToken);
     const prizeName = data?.prize?.name;
+    const prizeImage = data?.prize?.imageData || null;
     const wheelPrizes = Array.isArray(data?.wheelPrizes) ? data.wheelPrizes : [prizeName];
 
     if (!prizeName) {
@@ -127,13 +138,13 @@ async function handleSpinClick() {
 
     if (data.alreadySpun) {
       wheel.stopAnimation();
-      showResult(prizeName, data.spunAt, { isRevisit: true });
+      showResult(prizeName, prizeImage, data.spunAt, { isRevisit: true });
       return;
     }
 
     spinStatus.textContent = 'Menentukan hadiah spesial untuk Anda...';
     wheel.spinToPrize(wheelPrizes, prizeName, () => {
-      showResult(prizeName, data.spunAt, { isRevisit: false });
+      showResult(prizeName, prizeImage, data.spunAt, { isRevisit: false });
     });
   } catch (err) {
     if (wheel) {
@@ -181,7 +192,12 @@ async function init() {
     if (data.hasSpun) {
       const spinData = await fetchSpinResult(activeToken);
       if (spinData?.prize?.name) {
-        showResult(spinData.prize.name, spinData.spunAt, { isRevisit: true });
+        showResult(
+          spinData.prize.name,
+          spinData.prize.imageData || null,
+          spinData.spunAt,
+          { isRevisit: true }
+        );
         return;
       }
     }

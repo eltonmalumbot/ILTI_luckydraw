@@ -133,21 +133,44 @@
             Kelola hadiah yang tampil di roda undian dan pilihan admin.
           </p>
 
-          <form id="add-prize-form" class="inline-form inline-form--two">
-            <div class="field">
-              <label for="prize-name">Nama Hadiah</label>
-              <input
-                id="prize-name"
-                type="text"
-                class="input"
-                placeholder="Contoh: Voucher Rp100.000"
-                maxlength="80"
-                required
-              >
+          <form id="add-prize-form" class="prize-form">
+            <div class="prize-form__top">
+              <div class="field">
+                <label for="prize-name">Nama Hadiah</label>
+                <input
+                  id="prize-name"
+                  type="text"
+                  class="input"
+                  placeholder="Contoh: Voucher Rp100.000"
+                  maxlength="80"
+                  required
+                >
+              </div>
+              <button id="btn-add-prize" type="submit" class="btn btn--gold">
+                Tambah
+              </button>
             </div>
-            <button id="btn-add-prize" type="submit" class="btn btn--gold">
-              Tambah
-            </button>
+
+            <div class="prize-upload-box">
+              <input
+                id="prize-image-input"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                class="sr-only-file"
+              >
+              <label for="prize-image-input" class="btn btn--outline btn--sm">
+                Upload Foto (Opsional)
+              </label>
+              <span id="prize-image-hint" class="prize-upload-box__hint">
+                Tanpa foto — boleh dikosongkan
+              </span>
+              <div id="prize-image-preview-wrap" class="prize-upload-preview" hidden>
+                <img id="prize-image-preview" class="prize-thumb" alt="Pratinjau foto hadiah">
+                <button id="btn-clear-prize-image" type="button" class="btn btn--danger btn--sm">
+                  Hapus Foto
+                </button>
+              </div>
+            </div>
           </form>
 
           <div id="prizes-list" class="item-list"></div>

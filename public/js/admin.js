@@ -25,6 +25,11 @@
 
   const addPrizeForm = document.getElementById('add-prize-form');
   const prizeNameInput = document.getElementById('prize-name');
+  const prizeImageInput = document.getElementById('prize-image-input');
+  const prizeImageHint = document.getElementById('prize-image-hint');
+  const prizeImagePreviewWrap = document.getElementById('prize-image-preview-wrap');
+  const prizeImagePreview = document.getElementById('prize-image-preview');
+  const btnClearPrizeImage = document.getElementById('btn-clear-prize-image');
   const btnAddPrize = document.getElementById('btn-add-prize');
   const prizesList = document.getElementById('prizes-list');
 
@@ -38,8 +43,71 @@
   let authToken = sessionStorage.getItem(SESSION_KEY) || '';
   let state = { maxParticipants: 3, prizes: [], participants: [] };
   let editingPrizeId = null;
+  let editingPrizeImage = null;
+  let pendingNewPrizeImage = null;
   let pendingModalAction = null;
   let lastFocusedElement = null;
+
+  function setNewPrizeImagePreview(dataUrl) {
+    pendingNewPrizeImage = dataUrl || null;
+    if (pendingNewPrizeImage) {
+      prizeImagePreview.src = pendingNewPrizeImage;
+      prizeImagePreviewWrap.hidden = false;
+      prizeImageHint.textContent = 'Foto siap diunggah';
+    } else {
+      prizeImagePreview.removeAttribute('src');
+      prizeImagePreviewWrap.hidden = true;
+      prizeImageInput.value = '';
+      prizeImageHint.textContent = 'Tanpa foto — boleh dikosongkan';
+    }
+  }
+
+  function compressImageFile(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type || !file.type.startsWith('image/')) {
+        reject(new Error('File harus berupa gambar (JPG, PNG, WEBP, atau GIF).'));
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('File gambar tidak dapat diproses.'));
+        img.onload = () => {
+          const maxSide = 640;
+          let { width, height } = img;
+          if (width > maxSide || height > maxSide) {
+            if (width >= height) {
+              height = Math.round((height * maxSide) / width);
+              width = maxSide;
+            } else {
+              width = Math.round((width * maxSide) / height);
+              height = maxSide;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, width);
+          canvas.height = Math.max(1, height);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          let dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          if (dataUrl.length > 320000) {
+            dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+          }
+          if (dataUrl.length > 340000) {
+            reject(new Error('Ukuran gambar masih terlalu besar. Pilih gambar lain.'));
+            return;
+          }
+          resolve(dataUrl);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
 
   function showToast(message, isError = false) {
     const toast = document.createElement('div');
@@ -393,6 +461,9 @@
         const editForm = document.createElement('form');
         editForm.className = 'prize-card__edit';
 
+        const editTop = document.createElement('div');
+        editTop.className = 'prize-card__edit-top';
+
         const editInput = document.createElement('input');
         editInput.type = 'text';
         editInput.className = 'input';
@@ -412,8 +483,82 @@
         cancelBtn.textContent = 'Batal';
         cancelBtn.addEventListener('click', () => {
           editingPrizeId = null;
+          editingPrizeImage = null;
           renderPrizesList();
         });
+
+        editTop.appendChild(editInput);
+        editTop.appendChild(saveBtn);
+        editTop.appendChild(cancelBtn);
+
+        const uploadRow = document.createElement('div');
+        uploadRow.className = 'prize-upload-box';
+
+        const fileId = `edit-prize-image-${prize.id}`;
+        const fileInput = document.createElement('input');
+        fileInput.id = fileId;
+        fileInput.type = 'file';
+        fileInput.accept = 'image/jpeg,image/png,image/webp,image/gif';
+        fileInput.className = 'sr-only-file';
+
+        const fileLabel = document.createElement('label');
+        fileLabel.setAttribute('for', fileId);
+        fileLabel.className = 'btn btn--outline btn--sm';
+        fileLabel.textContent = editingPrizeImage ? 'Ganti Foto' : 'Upload Foto (Opsional)';
+
+        const hintSpan = document.createElement('span');
+        hintSpan.className = 'prize-upload-box__hint';
+        hintSpan.textContent = editingPrizeImage
+          ? 'Foto terpasang'
+          : 'Tanpa foto — boleh dikosongkan';
+
+        const previewWrap = document.createElement('div');
+        previewWrap.className = 'prize-upload-preview';
+        previewWrap.hidden = !editingPrizeImage;
+
+        const thumbImg = document.createElement('img');
+        thumbImg.className = 'prize-thumb';
+        thumbImg.alt = `Foto ${prize.name}`;
+        if (editingPrizeImage) {
+          thumbImg.src = editingPrizeImage;
+        }
+
+        const clearImgBtn = document.createElement('button');
+        clearImgBtn.type = 'button';
+        clearImgBtn.className = 'btn btn--danger btn--sm';
+        clearImgBtn.textContent = 'Hapus Foto';
+        clearImgBtn.addEventListener('click', () => {
+          editingPrizeImage = null;
+          fileInput.value = '';
+          thumbImg.removeAttribute('src');
+          previewWrap.hidden = true;
+          fileLabel.textContent = 'Upload Foto (Opsional)';
+          hintSpan.textContent = 'Tanpa foto — boleh dikosongkan';
+        });
+
+        fileInput.addEventListener('change', async () => {
+          const file = fileInput.files?.[0];
+          if (!file) return;
+          try {
+            const compressed = await compressImageFile(file);
+            editingPrizeImage = compressed;
+            thumbImg.src = compressed;
+            previewWrap.hidden = false;
+            fileLabel.textContent = 'Ganti Foto';
+            hintSpan.textContent = 'Foto baru siap disimpan';
+          } catch (err) {
+            fileInput.value = '';
+            showToast(err.message, true);
+          }
+        });
+
+        previewWrap.appendChild(thumbImg);
+        previewWrap.appendChild(clearImgBtn);
+
+        uploadRow.appendChild(fileInput);
+        uploadRow.appendChild(fileLabel);
+        uploadRow.appendChild(hintSpan);
+        uploadRow.appendChild(previewWrap);
 
         editForm.addEventListener('submit', async (event) => {
           event.preventDefault();
@@ -423,10 +568,14 @@
           try {
             await apiRequest(`/api/admin/prizes/${encodeURIComponent(prize.id)}`, {
               method: 'PUT',
-              body: JSON.stringify({ name: nextName }),
+              body: JSON.stringify({
+                name: nextName,
+                imageData: editingPrizeImage,
+              }),
             });
             editingPrizeId = null;
-            showToast('Nama hadiah berhasil diperbarui.');
+            editingPrizeImage = null;
+            showToast('Hadiah berhasil diperbarui.');
             await loadState();
           } catch (err) {
             saveBtn.disabled = false;
@@ -434,13 +583,23 @@
           }
         });
 
-        editForm.appendChild(editInput);
-        editForm.appendChild(saveBtn);
-        editForm.appendChild(cancelBtn);
+        editForm.appendChild(editTop);
+        editForm.appendChild(uploadRow);
         card.appendChild(editForm);
       } else {
         const row = document.createElement('div');
         row.className = 'prize-card__row';
+
+        const main = document.createElement('div');
+        main.className = 'prize-card__main';
+
+        if (prize.imageData) {
+          const thumb = document.createElement('img');
+          thumb.className = 'prize-thumb';
+          thumb.src = prize.imageData;
+          thumb.alt = `Foto ${prize.name}`;
+          main.appendChild(thumb);
+        }
 
         const info = document.createElement('div');
         info.className = 'prize-card__info';
@@ -452,10 +611,14 @@
         const tag = document.createElement('span');
         tag.className = 'prize-card__tag';
         const holder = holderByPrizeId.get(prize.id);
-        tag.textContent = holder ? `Dipakai: ${holder}` : 'Belum dipakai peserta';
+        const photoLabel = prize.imageData ? 'Dengan foto' : 'Tanpa foto';
+        tag.textContent = holder
+          ? `Dipakai: ${holder} • ${photoLabel}`
+          : `Belum dipakai • ${photoLabel}`;
 
         info.appendChild(title);
         info.appendChild(tag);
+        main.appendChild(info);
 
         const actions = document.createElement('div');
         actions.className = 'prize-card__actions';
@@ -466,6 +629,7 @@
         editBtn.textContent = 'Edit';
         editBtn.addEventListener('click', () => {
           editingPrizeId = prize.id;
+          editingPrizeImage = prize.imageData || null;
           renderPrizesList();
         });
 
@@ -491,7 +655,7 @@
         actions.appendChild(editBtn);
         actions.appendChild(delBtn);
 
-        row.appendChild(info);
+        row.appendChild(main);
         row.appendChild(actions);
         card.appendChild(row);
       }
@@ -573,6 +737,25 @@
     }
   });
 
+  prizeImageInput.addEventListener('change', async () => {
+    const file = prizeImageInput.files?.[0];
+    if (!file) {
+      setNewPrizeImagePreview(null);
+      return;
+    }
+    try {
+      const compressed = await compressImageFile(file);
+      setNewPrizeImagePreview(compressed);
+    } catch (err) {
+      setNewPrizeImagePreview(null);
+      showToast(err.message, true);
+    }
+  });
+
+  btnClearPrizeImage.addEventListener('click', () => {
+    setNewPrizeImagePreview(null);
+  });
+
   addPrizeForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     const name = prizeNameInput.value.trim();
@@ -582,9 +765,13 @@
     try {
       await apiRequest('/api/admin/prizes', {
         method: 'POST',
-        body: JSON.stringify({ name }),
+        body: JSON.stringify({
+          name,
+          imageData: pendingNewPrizeImage,
+        }),
       });
       prizeNameInput.value = '';
+      setNewPrizeImagePreview(null);
       showToast(`Hadiah "${name}" berhasil ditambahkan.`);
       await loadState();
     } catch (err) {

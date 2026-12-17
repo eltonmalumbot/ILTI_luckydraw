@@ -396,6 +396,18 @@ select:focus-visible {
   margin-bottom: 6px;
 }
 
+.prize-spotlight__image {
+  display: block;
+  width: min(230px, 72%);
+  max-height: 220px;
+  object-fit: cover;
+  margin: 12px auto 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--gold-bright);
+  box-shadow: 0 10px 24px rgba(20, 2, 2, 0.45);
+  background: rgba(45, 5, 5, 0.7);
+}
+
 .prize-spotlight__value {
   margin: 0;
   font-family: var(--font-display);
@@ -733,6 +745,65 @@ select:focus-visible {
   color: var(--ivory-muted);
 }
 
+.prize-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.prize-form__top {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.prize-upload-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(36, 4, 4, 0.55);
+  border: 1px dashed rgba(255, 215, 0, 0.3);
+}
+
+.prize-upload-box__hint {
+  font-size: 0.82rem;
+  color: var(--ivory-muted);
+  flex: 1 1 140px;
+}
+
+.prize-upload-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prize-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--gold-border);
+  background: rgba(45, 5, 5, 0.8);
+  flex-shrink: 0;
+}
+
+.sr-only-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .prize-card__row {
   display: flex;
   flex-wrap: wrap;
@@ -741,12 +812,20 @@ select:focus-visible {
   gap: 10px;
 }
 
+.prize-card__main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 170px;
+}
+
 .prize-card__info {
   display: flex;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
-  flex: 1 1 150px;
+  flex: 1 1 120px;
 }
 
 .prize-card__name {
@@ -768,12 +847,18 @@ select:focus-visible {
 
 .prize-card__edit {
   display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.prize-card__edit-top {
+  display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
 }
 
-.prize-card__edit .input {
+.prize-card__edit-top .input {
   flex: 1 1 160px;
 }
 

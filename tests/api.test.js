@@ -281,7 +281,7 @@ test.describe('ILTI Lucky Draw API & Wheel Tests', () => {
       body: { name: 'Andi Wijaya', prizeId: prizes[0].id },
     });
     assert.equal(p1.status, 201);
-    assert.match(p1.body.participant.token, /^andi-wijaya-[a-f0-9]{32}$/);
+    assert.match(p1.body.participant.token, /^andi-wijaya-[a-z0-9]{8}$/);
     assert.equal(p1.body.participant.linkPath, `/play/${p1.body.participant.token}`);
 
     // Tolak hadiah sama untuk peserta kedua
@@ -527,5 +527,91 @@ test.describe('ILTI Lucky Draw API & Wheel Tests', () => {
         }
       }
     }
+  });
+
+  test('Foto hadiah bersifat opsional, divalidasi, tidak bocor sebelum spin, dan tampil saat spin', async () => {
+    const token = await loginAdmin();
+    const auth = { authorization: `Bearer ${token}` };
+    const samplePng =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=';
+
+    // Tolak format non-gambar
+    const invalidImg = await invokeHandler(prizesIndexHandler, {
+      method: 'POST',
+      url: '/api/admin/prizes',
+      headers: auth,
+      body: { name: 'Hadiah Error', imageData: 'https://evil.example/img.png' },
+    });
+    assert.equal(invalidImg.status, 400);
+
+    // Tambah hadiah DENGAN foto
+    const withPhoto = await invokeHandler(prizesIndexHandler, {
+      method: 'POST',
+      url: '/api/admin/prizes',
+      headers: auth,
+      body: { name: 'Jam Dinding IKEA', imageData: samplePng },
+    });
+    assert.equal(withPhoto.status, 201);
+    assert.equal(withPhoto.body.prize.imageData, samplePng);
+
+    // Tambah hadiah TANPA foto
+    const withoutPhoto = await invokeHandler(prizesIndexHandler, {
+      method: 'POST',
+      url: '/api/admin/prizes',
+      headers: auth,
+      body: { name: 'Emas 0,1 Gram' },
+    });
+    assert.equal(withoutPhoto.status, 201);
+    assert.equal(withoutPhoto.body.prize.imageData, null);
+
+    // Pasangkan hadiah berfoto ke peserta
+    const pRes = await invokeHandler(participantsIndexHandler, {
+      method: 'POST',
+      url: '/api/admin/participants',
+      headers: auth,
+      body: { name: 'Elton', prizeId: withPhoto.body.prize.id },
+    });
+    assert.equal(pRes.status, 201);
+    const pToken = pRes.body.participant.token;
+
+    // Sebelum spin: GET /api/play/[token] TIDAK boleh mengandung imageData
+    const preSpin = await invokeHandler(playIndexHandler, {
+      method: 'GET',
+      url: `/api/play/${pToken}`,
+      query: { token: pToken },
+    });
+    assert.equal(preSpin.status, 200);
+    assert.deepEqual(Object.keys(preSpin.body).sort(), ['hasSpun', 'name']);
+
+    // Saat spin: POST /api/play/[token]/spin mengembalikan imageData
+    const spin1 = await invokeHandler(playSpinHandler, {
+      method: 'POST',
+      url: `/api/play/${pToken}/spin`,
+      query: { token: pToken },
+    });
+    assert.equal(spin1.status, 200);
+    assert.equal(spin1.body.prize.name, 'Jam Dinding IKEA');
+    assert.equal(spin1.body.prize.imageData, samplePng);
+
+    // Revisit tetap mengembalikan imageData yang sama
+    const spin2 = await invokeHandler(playSpinHandler, {
+      method: 'POST',
+      url: `/api/play/${pToken}/spin`,
+      query: { token: pToken },
+    });
+    assert.equal(spin2.status, 200);
+    assert.equal(spin2.body.alreadySpun, true);
+    assert.equal(spin2.body.prize.imageData, samplePng);
+
+    // Edit hadiah untuk menghapus foto (imageData: null)
+    const cleared = await invokeHandler(prizeByIdHandler, {
+      method: 'PUT',
+      url: `/api/admin/prizes/${withPhoto.body.prize.id}`,
+      query: { id: withPhoto.body.prize.id },
+      headers: auth,
+      body: { name: 'Jam Dinding IKEA', imageData: null },
+    });
+    assert.equal(cleared.status, 200);
+    assert.equal(cleared.body.prize.imageData, null);
   });
 });
